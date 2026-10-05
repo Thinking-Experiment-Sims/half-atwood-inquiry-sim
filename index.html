@@ -6,6 +6,9 @@
     <title>Half-Atwood Discovery Simulation | The Thinking Experiment</title>
     <link rel="icon" type="image/png" sizes="32x32" href="https://vladimirlopez.github.io/the-thinking-experiment/assets/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="https://vladimirlopez.github.io/the-thinking-experiment/assets/favicon-16.png" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -17,35 +20,39 @@
           <div>
             <p class="kicker">The Thinking Experiment</p>
             <h1>Half-Atwood Machine Discovery Simulation</h1>
-            <p class="subtitle">Interactive Physics Simulation</p>
+            <p class="subtitle">Interactive Physics Simulation &middot; Dynamics &amp; Newton's Second Law</p>
           </div>
         </div>
         <p class="subtitle">
-          Investigate how a hanging mass pulls a block on a table, and how friction can stop or slow the system.
-          Use it to build force diagrams, predict acceleration, and test claims before solving packet and exam-style problems.
+          Investigate how a hanging mass pulls a cart along a precision track, and how table friction alters system acceleration.
+          Observe real-time free-body diagrams, tension, and kinetic vectors across an extended laboratory track.
         </p>
       </header>
 
       <main class="app-layout" aria-label="Half-Atwood simulation interface">
         <section class="panel narrow controls-panel">
           <h2>Controls</h2>
-          <p class="hint">Positive direction: block right, hanging mass down.</p>
+          <p class="hint">Coordinate sign convention: Cart right (+), Hanging mass down (+).</p>
 
           <div class="controls-grid">
             <label>
-              Table Mass (mₜ), kg
+              <span class="label-title">Table Mass (mₜ) <span class="val-badge">kg</span></span>
               <input id="massTable" type="number" min="0.2" max="2500" step="0.1" value="2.5" />
             </label>
 
             <label>
-              Hanging Mass (mₕ), kg
+              <span class="label-title">Hanging Mass (mₕ) <span class="val-badge">kg</span></span>
               <input id="massHanging" type="number" min="0.1" max="500" step="0.1" value="1.2" />
             </label>
-
           </div>
 
           <label class="range-label">
-            Initial Velocity v₀: <span id="initialVelocityValue">0.00 m/s</span>
+            <span class="label-title">Initial Position x₀ <span id="initialPositionValue" class="val-badge">0.00 m</span></span>
+            <input id="initialPosition" type="range" min="0" max="3.5" step="0.05" value="0" />
+          </label>
+
+          <label class="range-label">
+            <span class="label-title">Initial Velocity v₀ <span id="initialVelocityValue" class="val-badge">0.00 m/s</span></span>
             <input id="initialVelocity" type="range" min="-4" max="4" step="0.05" value="0" />
           </label>
 
@@ -55,23 +62,23 @@
               Include table friction
             </label>
 
-            <label class="range-label">
-              Coefficient μ: <span id="muValue">0.20</span>
+            <label class="range-label" style="margin-top: 0.2rem;">
+              <span class="label-title">Friction Coefficient μ <span id="muValue" class="val-badge">0.20</span></span>
               <input id="mu" type="range" min="0" max="1" step="0.01" value="0.2" />
             </label>
 
             <label class="toggle-line">
               <input id="showForces" type="checkbox" checked />
-              Show force arrows
+              Show force vectors &amp; FBD panels
             </label>
           </div>
 
           <div class="button-row">
-            <button id="startBtn" class="primary" type="button">Start</button>
-            <button id="pauseBtn" type="button">Pause</button>
-            <button id="resetBtn" type="button">Reset</button>
-            <button id="recordBtn" type="button">Record Trial</button>
-            <button id="clearBtn" type="button">Clear Table</button>
+            <button id="startBtn" class="primary" type="button">▶ Start</button>
+            <button id="pauseBtn" type="button">⏸ Pause</button>
+            <button id="resetBtn" type="button">↺ Reset</button>
+            <button id="recordBtn" type="button">✚ Record Trial</button>
+            <button id="clearBtn" type="button">✕ Clear Table</button>
           </div>
 
           <p id="statusText" class="status" aria-live="polite"></p>
@@ -81,6 +88,7 @@
             <div class="button-row compact">
               <button data-preset="baseline" class="ghost" type="button">Frictionless Baseline</button>
               <button data-preset="packet" class="ghost" type="button">Packet Style</button>
+              <button data-preset="opposing" class="ghost" type="button">Opposing Velocity</button>
               <button data-preset="cliff" class="ghost" type="button">Car + Rock Analog</button>
             </div>
           </div>
@@ -88,8 +96,8 @@
 
         <section class="panel wide visual-panel">
           <div class="panel-head">
-            <h2>Half-Atwood View</h2>
-            <p class="info-line">Track rope motion, velocity direction, and friction effects in real time.</p>
+            <h2>Half-Atwood Apparatus View</h2>
+            <p class="info-line">Precision dynamics track with laser-etched metric scale, spoked super pulley, and live vector overlays.</p>
           </div>
 
           <canvas
@@ -98,7 +106,7 @@
             width="980"
             height="520"
             role="img"
-            aria-label="Half-Atwood machine with a block on a table connected over a pulley to a hanging mass"
+            aria-label="Half-Atwood machine with a block on an extended track connected over a pulley to a hanging mass"
           ></canvas>
 
           <dl class="metrics-grid" aria-label="Live simulation readouts">
@@ -111,27 +119,27 @@
               <dd id="restAccelReadout">--</dd>
             </div>
             <div>
-              <dt>Tension</dt>
+              <dt>Tension Force (F_T)</dt>
               <dd id="tensionReadout">--</dd>
             </div>
             <div>
-              <dt>Friction Force</dt>
+              <dt>Friction Force (F_f)</dt>
               <dd id="frictionReadout">--</dd>
             </div>
             <div>
-              <dt>Net Force</dt>
+              <dt>Net Force (F_net)</dt>
               <dd id="netReadout">--</dd>
             </div>
             <div>
-              <dt>Velocity</dt>
+              <dt>Velocity (v)</dt>
               <dd id="velocityReadout">--</dd>
             </div>
             <div>
-              <dt>Displacement</dt>
+              <dt>Displacement (x)</dt>
               <dd id="displacementReadout">--</dd>
             </div>
             <div>
-              <dt>Time</dt>
+              <dt>Elapsed Time (t)</dt>
               <dd id="timeReadout">--</dd>
             </div>
           </dl>
@@ -140,56 +148,62 @@
         <section class="panel full">
           <div class="tab-nav" role="tablist" aria-label="Instruction tabs">
             <button id="discoveryTabBtn" class="tab-btn active" type="button" data-tab="discovery" role="tab" aria-selected="true">Guided Discovery</button>
-            <button id="theoryTabBtn" class="tab-btn" type="button" data-tab="theory" role="tab" aria-selected="false">Theory Concepts</button>
+            <button id="theoryTabBtn" class="tab-btn" type="button" data-tab="theory" role="tab" aria-selected="false">Theory &amp; Equations</button>
           </div>
 
           <div id="discoveryTab" class="tab-panel active" role="tabpanel" aria-labelledby="discoveryTabBtn">
-            <h2>Discovery Prompts (Aligned to Unit 6)</h2>
+            <h2>Discovery Prompts (Aligned to Unit 6 Dynamics)</h2>
             <details open>
               <summary>1) Start frictionless to build your reference model</summary>
-              <p>Set friction OFF, start from rest, and compare your measured acceleration to your equation for a two-mass system.</p>
-              <p>Question: How does increasing mₕ change acceleration when mₜ stays fixed?</p>
+              <p>Set friction OFF, start from rest, and compare the measured acceleration with the two-body equation \(a = \frac{m_h g}{m_t + m_h}\).</p>
+              <p><strong>Inquiry Question:</strong> How does increasing \(m_h\) change system acceleration when table mass \(m_t\) stays fixed?</p>
             </details>
             <details>
-              <summary>2) Add friction and find when motion stops</summary>
-              <p>Turn friction ON and slowly increase μ while masses stay fixed.</p>
-              <p>Question: At what point does static friction hold the system at rest? Explain with net-force reasoning.</p>
+              <summary>2) Add table friction and determine when motion halts</summary>
+              <p>Turn friction ON and slowly increase the friction coefficient \(\mu\) while keeping both masses fixed.</p>
+              <p><strong>Inquiry Question:</strong> At what exact value of \(\mu\) does static friction hold the cart at rest? Justify using net-force balance \(m_h g \le \mu m_t g\).</p>
             </details>
             <details>
-              <summary>3) Try a packet-style context</summary>
-              <p>Use <strong>Packet Style</strong> preset, then estimate time to move 2.0 m from rest and compare with the simulation.</p>
-              <p>Question: Which force changed from the frictionless run, and how did that change acceleration?</p>
+              <summary>3) Extended track inquiry (Packet Style)</summary>
+              <p>Load the <strong>Packet Style</strong> preset (\(m_t = 2.5\text{ kg}\), \(m_h = 1.8\text{ kg}\), \(\mu = 0.20\)). Notice the cart now glides over 3.5 meters across the track.</p>
+              <p><strong>Inquiry Question:</strong> Calculate the theoretical time required to travel \(2.0\text{ m}\) from rest using \(\Delta x = \frac{1}{2} a t^2\). Does the live timer match your prediction?</p>
             </details>
             <details>
-              <summary>4) Analyze an exam-style claim</summary>
-              <p>Give the system an initial velocity opposite the acceleration direction.</p>
-              <p>Question: Can velocity and acceleration point opposite ways at the same time? Use evidence from the run.</p>
+              <summary>4) Opposing velocity &amp; vector directions (Exam Claim)</summary>
+              <p>Click the <strong>Opposing Velocity</strong> preset (or set \(x_0 = 2.0\text{ m}\) and \(v_0 = -1.5\text{ m/s}\)). Observe both vector arrows atop the cart simultaneously.</p>
+              <p><strong>Inquiry Question:</strong> Can velocity \(\vec{v}\) and acceleration \(\vec{a}\) point in opposite directions at the same instant? Describe what happens to the cart's speed during this interval.</p>
             </details>
           </div>
 
           <div id="theoryTab" class="tab-panel" role="tabpanel" aria-labelledby="theoryTabBtn">
-            <h2>Half-Atwood Model Used Here</h2>
-            <p>Sign convention: right/down is positive.</p>
-            <p>
-              Treat both masses together as one system. The motion of the system depends on the
-              net external force compared to the total mass of the system.
+            <h2>Half-Atwood Machine: Theoretical Framework</h2>
+            <p><strong>Coordinate Sign Convention:</strong> Motion of the cart to the right is positive (\(+x\)), and motion of the hanging mass downward is positive (\(+y\)).</p>
+            <p style="margin-top: 0.6rem;">
+              By Newton's Second Law applied to the coupled two-body system, the internal tension forces between the cart and hanging mass cancel out:
             </p>
-            <p>
-              Friction changes the net external force on the system. When friction is large enough,
-              the system can stay at rest.
+            <p style="margin-top: 0.5rem; font-size: 1.05rem; font-weight: 600; color: var(--teal-dark);">
+              \[\Sigma F_{\text{ext}} = m_h g - F_f = (m_t + m_h) a\]
             </p>
-            <p>
-              Use the simulation to identify which forces are external to the full two-object system,
-              then connect your observations to acceleration.
+            <p style="margin-top: 0.6rem;">
+              When the table has friction (\(\mu &gt; 0\)):
             </p>
-            <p class="hint">Gravity is fixed at 10 m/s² to match your Unit 6 exam convention.</p>
+            <ul style="margin-top: 0.4rem; padding-left: 1.4rem;">
+              <li><strong>Kinetic motion (\(v &gt; 0\)):</strong> \(F_f = \mu m_t g\) opposing motion \(\implies a = \frac{m_h g - \mu m_t g}{m_t + m_h}\)</li>
+              <li><strong>Opposing motion (\(v &lt; 0\)):</strong> Friction acts in the \(+x\) direction (with gravity) \(\implies a = \frac{m_h g + \mu m_t g}{m_t + m_h}\)</li>
+              <li><strong>Static threshold (\(v = 0\)):</strong> System remains at rest if \(m_h g \le \mu m_t g\)</li>
+            </ul>
+            <p style="margin-top: 0.6rem;">
+              The tension in the connecting cord while accelerating is:
+              \[F_T = m_h (g - a) = m_t a + F_f\]
+            </p>
+            <p class="hint" style="margin-top: 0.6rem;">Gravitational field strength is modeled as \(g = 10\text{ m/s}^2\) for classroom AP Physics convention.</p>
           </div>
         </section>
 
         <section class="panel full">
           <div class="panel-head">
             <h2>Recorded Trials</h2>
-            <p class="info-line">Capture runs to compare frictionless and friction cases during class discussion.</p>
+            <p class="info-line">Capture experimental runs to compare frictionless and friction cases during inquiry labs.</p>
           </div>
           <div class="table-wrap">
             <table>
@@ -200,7 +214,7 @@
                   <th>mₕ (kg)</th>
                   <th>μ</th>
                   <th>a from rest (m/s²)</th>
-                  <th>T (N)</th>
+                  <th>Tension (N)</th>
                   <th>Result</th>
                 </tr>
               </thead>
@@ -216,10 +230,9 @@
     </div>
 
     <script type="module" src="./src/halfAtwoodApp.js"></script>
-  
-        
-        <footer>
-            <p>© 2026 Vladimir Lopez · The Thinking Experiment · Interactive Physics Simulations</p>
-        </footer>
-</body>
+
+    <footer>
+      <p>&copy; 2026 Vladimir Lopez &middot; The Thinking Experiment &middot; Interactive Physics Simulations</p>
+    </footer>
+  </body>
 </html>
