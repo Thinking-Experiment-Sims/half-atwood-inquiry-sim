@@ -1010,7 +1010,7 @@ function clearTrials() {
 }
 
 /**
- * @param {"baseline"|"packet"|"opposing"|"cliff"} preset
+ * @param {"baseline"|"friction"|"opposing"|"cliff"} preset
  */
 function applyPreset(preset) {
   if (preset === "baseline") {
@@ -1020,15 +1020,15 @@ function applyPreset(preset) {
     state.mu = 0.2;
     state.initialPositionM = 0;
     state.initialVelocityMps = 0;
-    setStatus("Loaded frictionless baseline scenario (Unit 6 reference model).");
-  } else if (preset === "packet") {
+    setStatus("Loaded frictionless baseline scenario.");
+  } else if (preset === "friction") {
     state.massTableKg = 2.5;
     state.massHangingKg = 1.8;
     state.frictionEnabled = true;
     state.mu = 0.2;
     state.initialPositionM = 0;
     state.initialVelocityMps = 0;
-    setStatus("Loaded packet-style friction scenario. Measure time to travel 2.0 m.");
+    setStatus("Loaded cart with friction scenario. Measure time to travel 2.0 m.");
   } else if (preset === "opposing") {
     state.massTableKg = 2.5;
     state.massHangingKg = 1.5;
@@ -1243,7 +1243,7 @@ function bindEvents() {
   document.querySelectorAll("[data-preset]").forEach((button) => {
     button.addEventListener("click", () => {
       const preset = button.getAttribute("data-preset");
-      if (preset === "baseline" || preset === "packet" || preset === "opposing" || preset === "cliff") {
+      if (preset === "baseline" || preset === "friction" || preset === "opposing" || preset === "cliff") {
         applyPreset(preset);
       }
     });

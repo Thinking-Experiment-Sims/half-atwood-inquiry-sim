@@ -87,7 +87,7 @@
             <h3>Quick Scenarios</h3>
             <div class="button-row compact">
               <button data-preset="baseline" class="ghost" type="button">Frictionless Baseline</button>
-              <button data-preset="packet" class="ghost" type="button">Packet Style</button>
+              <button data-preset="friction" class="ghost" type="button">Cart with Friction</button>
               <button data-preset="opposing" class="ghost" type="button">Opposing Velocity</button>
               <button data-preset="cliff" class="ghost" type="button">Car + Rock Analog</button>
             </div>
@@ -152,24 +152,24 @@
           </div>
 
           <div id="discoveryTab" class="tab-panel active" role="tabpanel" aria-labelledby="discoveryTabBtn">
-            <h2>Discovery Prompts (Aligned to Unit 6 Dynamics)</h2>
+            <h2>Discovery Prompts</h2>
             <details open>
               <summary>1) Start frictionless to build your reference model</summary>
-              <p>Set friction OFF, start from rest, and compare the measured acceleration with the two-body equation \(a = \frac{m_h g}{m_t + m_h}\).</p>
-              <p><strong>Inquiry Question:</strong> How does increasing \(m_h\) change system acceleration when table mass \(m_t\) stays fixed?</p>
+              <p>Set friction OFF and start from rest. Predict what will happen to the acceleration if you increase only \(m_h\). Then run several trials and record each one.</p>
+              <p><strong>Inquiry Question:</strong> How does increasing \(m_h\) change system acceleration when table mass \(m_t\) stays fixed? What rule fits all of your trials?</p>
             </details>
             <details>
               <summary>2) Add table friction and determine when motion halts</summary>
               <p>Turn friction ON and slowly increase the friction coefficient \(\mu\) while keeping both masses fixed.</p>
-              <p><strong>Inquiry Question:</strong> At what exact value of \(\mu\) does static friction hold the cart at rest? Justify using net-force balance \(m_h g \le \mu m_t g\).</p>
+              <p><strong>Inquiry Question:</strong> At what exact value of \(\mu\) does static friction hold the cart at rest? Use the forces on each object to explain why.</p>
             </details>
             <details>
-              <summary>3) Extended track inquiry (Packet Style)</summary>
-              <p>Load the <strong>Packet Style</strong> preset (\(m_t = 2.5\text{ kg}\), \(m_h = 1.8\text{ kg}\), \(\mu = 0.20\)). Notice the cart now glides over 3.5 meters across the track.</p>
+              <summary>3) Predict the travel time with friction</summary>
+              <p>Load the <strong>Cart with Friction</strong> preset (\(m_t = 2.5\text{ kg}\), \(m_h = 1.8\text{ kg}\), \(\mu = 0.20\)). Notice the cart now glides over 3.5 meters across the track.</p>
               <p><strong>Inquiry Question:</strong> Calculate the theoretical time required to travel \(2.0\text{ m}\) from rest using \(\Delta x = \frac{1}{2} a t^2\). Does the live timer match your prediction?</p>
             </details>
             <details>
-              <summary>4) Opposing velocity &amp; vector directions (Exam Claim)</summary>
+              <summary>4) Opposing velocity &amp; vector directions</summary>
               <p>Click the <strong>Opposing Velocity</strong> preset (or set \(x_0 = 2.0\text{ m}\) and \(v_0 = -1.5\text{ m/s}\)). Observe both vector arrows atop the cart simultaneously.</p>
               <p><strong>Inquiry Question:</strong> Can velocity \(\vec{v}\) and acceleration \(\vec{a}\) point in opposite directions at the same instant? Describe what happens to the cart's speed during this interval.</p>
             </details>
